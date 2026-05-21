@@ -1,0 +1,46 @@
+[package]
+name = "upb-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+# After the `-sys` / wrapper split the safe `upb` crate is no longer at
+# the repo root — it lives one level down. We depend on the wrapper, not
+# `upb-sys`, because the fuzz targets exercise the public safe API.
+upb = { path = "../upb" }
+
+# Tell cargo this is NOT part of the parent workspace. cargo-fuzz needs
+# its own workspace context (the workspace at the repo root excludes
+# `fuzz/` in its `exclude = [...]` list specifically so this opt-out
+# keeps working as it did pre-split).
+[workspace]
+
+# Each fuzz target is its own bin. `test = false` / `doc = false` /
+# `bench = false` keep them out of the regular `cargo test` and
+# `cargo doc` runs; they're libFuzzer harnesses, not unit tests.
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "roundtrip"
+path = "fuzz_targets/roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mini_descriptor"
+path = "fuzz_targets/mini_descriptor.rs"
+test = false
+doc = false
+bench = false

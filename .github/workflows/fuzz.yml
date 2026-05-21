@@ -1,0 +1,176 @@
+name: Fuzz
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+  schedule:
+    # 06:00 UTC daily — long-running soak.
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  smoke:
+    name: fuzz smoke (60s/target)
+    # PR-only — daily cron uses the `nightly` job below.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check that fuzz/ exists
+        id: check
+        # cargo-fuzz needs fuzz/Cargo.toml. If the fuzz agent hasn't
+        # landed yet, skip subsequent steps (still passes).
+        run: |
+          if [ -f fuzz/Cargo.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "fuzz/Cargo.toml not present — skipping fuzz smoke."
+          fi
+
+      - name: Install Rust nightly (cargo-fuzz requires nightly)
+        if: steps.check.outputs.exists == 'true'
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: nightly
+
+      - name: Cache cargo and target
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            target
+            fuzz/target
+          key: ${{ runner.os }}-cargo-fuzz-${{ hashFiles('**/Cargo.lock', 'fuzz/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-fuzz-
+
+      - name: Install cargo-fuzz
+        if: steps.check.outputs.exists == 'true'
+        run: cargo install cargo-fuzz --locked
+
+      - name: List fuzz targets
+        if: steps.check.outputs.exists == 'true'
+        id: targets
+        run: |
+          TARGETS=$(cargo fuzz list)
+          echo "Targets:"
+          echo "$TARGETS"
+          # Stash into the step output (newline-separated).
+          {
+            echo "list<<EOF"
+            echo "$TARGETS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run each fuzz target (60s)
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          set -euo pipefail
+          while IFS= read -r target; do
+            [ -z "$target" ] && continue
+            echo "::group::fuzz $target"
+            cargo fuzz run "$target" -- -max_total_time=60
+            echo "::endgroup::"
+          done <<< "${{ steps.targets.outputs.list }}"
+
+  nightly:
+    name: fuzz nightly (4h/target)
+    # Schedule-only; manual workflow_dispatch could be added later.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    # Allow up to 6h wall-clock per target run; the job spans multiple
+    # targets so cap generously.
+    timeout-minutes: 1440
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check that fuzz/ exists
+        id: check
+        run: |
+          if [ -f fuzz/Cargo.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "fuzz/Cargo.toml not present — skipping nightly fuzz."
+          fi
+
+      - name: Install Rust nightly
+        if: steps.check.outputs.exists == 'true'
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: nightly
+
+      - name: Cache cargo and target
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            target
+            fuzz/target
+          key: ${{ runner.os }}-cargo-fuzz-nightly-${{ hashFiles('**/Cargo.lock', 'fuzz/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-fuzz-nightly-
+
+      - name: Install cargo-fuzz
+        if: steps.check.outputs.exists == 'true'
+        run: cargo install cargo-fuzz --locked
+
+      - name: List fuzz targets
+        if: steps.check.outputs.exists == 'true'
+        id: targets
+        run: |
+          TARGETS=$(cargo fuzz list)
+          echo "Targets:"
+          echo "$TARGETS"
+          {
+            echo "list<<EOF"
+            echo "$TARGETS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run each fuzz target (4h)
+        if: steps.check.outputs.exists == 'true'
+        # Don't abort on the first failing target — we want every
+        # target to get its full soak budget so we collect all crashes.
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          rc=0
+          while IFS= read -r target; do
+            [ -z "$target" ] && continue
+            echo "::group::fuzz $target (4h)"
+            if ! cargo fuzz run "$target" -- -max_total_time=14400; then
+              echo "::error::fuzz target $target found a crash"
+              rc=1
+            fi
+            echo "::endgroup::"
+          done <<< "${{ steps.targets.outputs.list }}"
+          exit "$rc"
+
+      - name: Upload crash artifacts
+        if: steps.check.outputs.exists == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes-${{ github.run_id }}
+          path: |
+            fuzz/artifacts
+            fuzz/corpus
+          if-no-files-found: ignore
+          retention-days: 30

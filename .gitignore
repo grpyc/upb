@@ -1,0 +1,8 @@
+/target/
+Cargo.lock
+/vendor-fresh/
+*.swp
+.DS_Store
+
+# Vendored sources ARE checked in. .gitignore them only after a
+# decision to switch to a submodule.

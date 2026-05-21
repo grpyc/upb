@@ -1,0 +1,20 @@
+# CODEOWNERS for upb-rs
+#
+# GitHub uses this file to auto-request review when files in the
+# matching path change. See
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Replace `@TODO-OWNER` with the github username (or team handle, e.g.
+# `@org/team-slug`) of the person/team that owns this crate before
+# enabling branch protection that requires CODEOWNERS approval.
+
+# Default owner for everything in this repo.
+* @TODO-OWNER
+
+# Vendored upstream C sources — bumping these touches the build and
+# wants extra scrutiny.
+/vendor/      @TODO-OWNER
+/build.rs     @TODO-OWNER
+
+# CI plumbing.
+/.github/     @TODO-OWNER

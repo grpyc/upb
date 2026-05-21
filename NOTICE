@@ -1,0 +1,22 @@
+upb (Rust)
+Copyright 2026 Signeen Inc.
+
+This product includes software developed at Signeen Inc.
+(https://signeen.com).
+
+----
+
+This product includes software from third-party projects, redistributed
+under their own licenses. See ACKNOWLEDGMENTS.md for the complete
+inventory and verbatim license text.
+
+Briefly:
+
+  upb        — Copyright 2008 Google Inc.  (BSD-3-Clause)
+               https://github.com/protocolbuffers/protobuf/tree/main/upb
+               Vendored at upb-sys/vendor/upb/.
+
+  utf8_range — Copyright 2019 Yibo Cai;
+               Copyright 2022 Google LLC.  (MIT)
+               https://github.com/protocolbuffers/protobuf/tree/main/third_party/utf8_range
+               Vendored at upb-sys/vendor/utf8_range/.

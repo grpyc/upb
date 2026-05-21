@@ -1,0 +1,23 @@
+syntax = "proto3";
+package upb_test.simple;
+
+// Canonical proto3 scalars-only fixture used by the upb-rs integration
+// tests. Keep deliberately tiny so the resulting FileDescriptorSet
+// stays small and reviewable.
+
+message Scalars {
+  int32 i32 = 1;
+  int64 i64 = 2;
+  uint32 u32 = 3;
+  uint64 u64 = 4;
+  float f32 = 5;
+  double f64 = 6;
+  bool b = 7;
+  string s = 8;
+  bytes by = 9;
+}
+
+message Nested {
+  Scalars inner = 1;
+  string label = 2;
+}

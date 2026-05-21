@@ -1,0 +1,15 @@
+# upb vendor pin
+#
+# Written by scripts/update-vendor.sh. Format: simple key=value lines,
+# parseable from bash (`source` after stripping comments) or from
+# build.rs with a 5-line splitter. Treat as ground truth for what's
+# actually under vendor/upb/ and vendor/utf8_range/.
+#
+# The `sha` field is the immutable anchor — tags can be re-pointed
+# upstream, but a SHA always identifies the exact tree we vendored.
+# Copybara / sync tooling should key off `sha`, not `tag`.
+tag=v3.28.3
+sha=5fda5abda3dee5f7a102c85860594bff8d8610bd
+upstream=https://github.com/protocolbuffers/protobuf
+subpath=upb
+vendored_at=2026-05-21

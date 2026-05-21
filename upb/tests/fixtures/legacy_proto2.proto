@@ -1,0 +1,15 @@
+syntax = "proto2";
+package upb_test.legacy_proto2;
+
+// Proto2 fixture: covers required/optional with default + extensions.
+// Needed to verify upb's hasbit and extension-range handling.
+
+message LegacyMsg {
+  required int32 req = 1;
+  optional string opt = 2 [default = "default_value"];
+  extensions 100 to 200;
+}
+
+extend LegacyMsg {
+  optional int32 ext_field = 100;
+}

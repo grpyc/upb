@@ -1,0 +1,13 @@
+# clippy.toml — thresholds for lints that *are* enabled.
+#
+# This file only configures lints that take a numeric/string threshold
+# (e.g. `cognitive-complexity-threshold`); it cannot allow or deny a
+# lint. Allow/deny flags live in two places:
+#
+#   - per-item `#[allow(...)]` / `#![allow(...)]` in source, and
+#   - the `-A clippy::<lint>` flags in `.github/workflows/lint.yml`.
+#
+# Add thresholds here as the codebase matures and we want to ratchet
+# specific lints tighter than clippy's defaults.
+
+msrv = "1.85"

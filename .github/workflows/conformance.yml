@@ -1,0 +1,97 @@
+name: Protobuf Conformance
+
+# Skeleton — the conformance runner (`tests/conformance/runner.rs`)
+# does not yet exist. The job is guarded so this workflow becomes a
+# no-op until the conformance agent lands the binary. Once it exists
+# this scaffolding picks it up automatically.
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Pinned upstream protobuf release. Bump deliberately, like our upb
+  # vendor pin. Default tracks the same major as the vendored upb.
+  PROTOBUF_REF: "v28.3"
+
+jobs:
+  conformance:
+    name: protobuf conformance suite
+    runs-on: ubuntu-latest
+    # No-op until the conformance runner crate/binary exists.
+    if: hashFiles('tests/conformance/runner.rs') != ''
+    steps:
+      - name: Checkout upb-rs
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-conformance-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-conformance-
+
+      - name: Build conformance runner
+        # The runner is exposed either as a `[[bin]]` in Cargo.toml or
+        # as an integration-test binary under tests/conformance/.
+        # Whichever the conformance agent picks, build it here.
+        run: cargo build --release --bin conformance-runner
+
+      - name: Checkout protobuf conformance harness
+        uses: actions/checkout@v4
+        with:
+          repository: protocolbuffers/protobuf
+          ref: ${{ env.PROTOBUF_REF }}
+          path: vendor-protobuf
+          # Sparse checkout: we only need the conformance subtree +
+          # its build glue, not all of protobuf.
+          sparse-checkout: |
+            conformance
+            third_party/utf8_range
+          sparse-checkout-cone-mode: false
+
+      - name: Install protobuf build deps (bazel)
+        # Protobuf's conformance test runner is built with Bazel
+        # upstream; the runners image already ships bazelisk.
+        run: |
+          which bazel || sudo apt-get update && sudo apt-get install -y bazel
+          bazel --version
+
+      - name: Build protobuf conformance test runner
+        working-directory: vendor-protobuf
+        run: bazel build //conformance:conformance_test_runner
+
+      - name: Run conformance against our binary
+        working-directory: vendor-protobuf
+        run: |
+          ./bazel-bin/conformance/conformance_test_runner \
+            --enforce_recommended \
+            --failure_list ../tests/conformance/failure_list.txt \
+            --output_dir ../target/conformance-output \
+            ../target/release/conformance-runner
+
+      - name: Upload conformance output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformance-output
+          path: target/conformance-output
+          if-no-files-found: ignore
+          retention-days: 7

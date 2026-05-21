@@ -1,0 +1,29 @@
+[workspace]
+# Canonical Rust `-sys` / wrapper split:
+#   - `upb-sys`  : raw FFI + vendored C sources + build.rs (cc-rs + bindgen)
+#   - `upb`      : safe Rust wrappers on top of `upb-sys`
+#
+# Same pattern as openssl-sys + openssl, libz-sys + flate2, libsqlite3-sys +
+# rusqlite. The split lets downstream consumers depend on `upb-sys` directly
+# if they want a different safe abstraction (or none).
+members = ["upb-sys", "upb"]
+# `fuzz/` lives at the workspace root but is intentionally excluded from
+# `members` because cargo-fuzz wants its own workspace context. `cargo fuzz`
+# is invoked from within `fuzz/`; the exclusion keeps `cargo build` at the
+# workspace root from trying to compile it as a regular member.
+exclude = ["fuzz"]
+resolver = "2"
+
+# Shared metadata so each member doesn't repeat itself.
+[workspace.package]
+# Beta cycle: API may change between 0.1.0-beta.N releases. We will move
+# to 0.1.0 once the conformance suite is green for proto2+proto3 binary,
+# CI has been observed green on Linux+macOS+Windows, and at least one
+# downstream consumer has shipped against this crate.
+version = "0.1.0-beta.1"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/grpyc/upb"
+homepage = "https://github.com/grpyc/upb"
+authors = ["Signeen Inc.", "Mehrdad Afshari <mehrdad@signeen.com>"]
