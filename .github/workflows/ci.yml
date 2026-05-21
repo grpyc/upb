@@ -61,7 +61,7 @@ jobs:
 
       - name: Upload rustdoc (ubuntu / stable)
         if: matrix.os == 'ubuntu-latest' && matrix.toolchain == 'stable'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rustdoc
           path: target/doc
