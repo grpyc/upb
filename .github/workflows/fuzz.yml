@@ -45,7 +45,7 @@ jobs:
 
       - name: Cache cargo and target
         if: steps.check.outputs.exists == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
@@ -116,7 +116,7 @@ jobs:
 
       - name: Cache cargo and target
         if: steps.check.outputs.exists == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
