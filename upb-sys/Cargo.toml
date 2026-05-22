@@ -1,0 +1,61 @@
+[package]
+name = "upb-sys"
+description = "Raw FFI bindings + vendored C sources for the upb protobuf runtime"
+keywords = ["protobuf", "upb", "ffi", "sys"]
+categories = ["external-ffi-bindings", "encoding"]
+readme = "README.md"
+# `links = "upb"` registers the native library "upb" with Cargo's link-key
+# table. Cargo enforces uniqueness so two unrelated `-sys` crates cannot
+# both claim to link the same native library — without it, a downstream
+# tree could end up with two copies of libupb at link time.
+links = "upb"
+build = "build.rs"
+# Control what gets packaged. We ship everything needed to build (vendor
+# sources, build.rs, wrapper.h, vendor_glue.c, scripts for users who want
+# to bump vendor themselves) but exclude build artifacts.
+exclude = [
+    "/target",
+    "/.cargo",
+]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+# docs.rs has no network and a tight time budget. Our build.rs compiles
+# the vendored upb in-tree which is OS-portable, but takes ~30s on
+# docs.rs's runners. all-features=true so the lto-c feature flag is
+# documented; in practice docs.rs builds amount to a regular cc-rs
+# invocation that completes fine within the docs.rs budget.
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lib]
+# Underscored Rust crate name; the package name keeps the conventional dash.
+name = "upb_sys"
+
+[features]
+default = []
+
+# `lto-c` — opt in to compiling the vendored C with `-flto=thin` so the
+# linker can inline upb's UPB_API_INLINE helpers (re-emitted by
+# vendor_glue.c) across the FFI boundary into Rust callers. Pair with
+# `[profile.release] lto = "thin"` (or `"fat"`) in the consuming crate
+# / workspace for the full effect.
+#
+# Cost: ~3-5× longer link time on release builds. Debug builds
+# untouched. The flag is `flag_if_supported`'d so it's a no-op on
+# toolchains that don't support it.
+lto-c = []
+
+[build-dependencies]
+cc = "1"
+# bindgen 0.71+ emits `unsafe extern "C"` blocks required by Rust 2024.
+bindgen = "0.72"
+
+[dependencies]
+# none — pure FFI surface

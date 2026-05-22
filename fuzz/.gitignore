@@ -1,0 +1,14 @@
+# cargo-fuzz build output
+/target
+Cargo.lock
+
+# Crash reproducers — libfuzzer drops these on failures. Not committed;
+# CI uploads them as artifacts via the nightly fuzz workflow instead.
+/artifacts
+
+# libFuzzer adds interesting mutations to the corpus during a run. We
+# only commit the hand-rolled seeds (named `seed_*`) so the repo stays
+# small. Anything else in corpus/* is ephemeral.
+/corpus/*/*
+!/corpus/*/seed_*
+!/corpus/README.md

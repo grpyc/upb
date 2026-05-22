@@ -1,0 +1,16 @@
+syntax = "proto3";
+package upb_test.wkt_users;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/any.proto";
+
+// Imports several well-known types. The FileDescriptorSet is generated
+// with --include_imports so the .fds contains the transitive WKT
+// descriptors and tests need not import them separately.
+
+message Event {
+  google.protobuf.Timestamp when = 1;
+  google.protobuf.Duration how_long = 2;
+  google.protobuf.Any payload = 3;
+}

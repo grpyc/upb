@@ -1,0 +1,15 @@
+# rustfmt config for upb-rs.
+#
+# Kept intentionally close to upstream defaults — most stable options
+# only — so future rustfmt upgrades don't churn the tree.
+#
+# The parent project (grpc-python-on-rust-tokio) ships no rustfmt.toml,
+# so we don't have a sibling config to mirror. Pinning a few sensible
+# basics here:
+#
+#   - max_width = 100 matches the rust-lang and tokio house style.
+#   - edition = "2024" matches Cargo.toml `edition` so rustfmt parses
+#     the same dialect.
+
+max_width = 100
+edition = "2024"

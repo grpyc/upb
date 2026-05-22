@@ -1,0 +1,7 @@
+
+´
+legacy_proto2.protoupb_test.legacy_proto2"E
+	LegacyMsg
+req (Rreq
+opt (	:default_valueRopt*dÉ:>
+	ext_field!.upb_test.legacy_proto2.LegacyMsgd (RextField

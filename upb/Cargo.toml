@@ -1,0 +1,62 @@
+[package]
+name = "upb"
+description = "Safe Rust wrapper around Google's upb protobuf runtime (dynamic, table-driven)"
+keywords = ["protobuf", "upb", "serialization", "rpc"]
+categories = ["encoding"]
+readme = "README.md"
+# We don't set `links = "upb"` here — the `upb-sys` dependency owns the
+# native link key, and Cargo enforces only one crate per native library
+# in any dependency graph.
+exclude = [
+    "/target",
+    "/.cargo",
+]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lib]
+name = "upb"
+
+# Cross-language protobuf conformance subprocess. The upstream runner
+# (`conformance_test_runner` from protocolbuffers/protobuf) spawns this
+# binary and pipes ConformanceRequest / ConformanceResponse messages
+# over stdin/stdout. See tests/conformance/README.md.
+#
+# `test = false` keeps `cargo test` from re-linking it (it never runs as
+# a unit/integration test). `bench = false` likewise — it's a normal
+# program, not a Criterion harness.
+[[bin]]
+name = "conformance-runner"
+path = "tests/conformance/runner.rs"
+test = false
+doc = false
+bench = false
+
+[features]
+default = []
+# Build with -O3 + LTO-friendly flags; off by default so debug builds are
+# fast.
+optimized = []
+
+[dependencies]
+# Raw FFI + the vendored C build live next door. Both crates share a
+# release cadence (workspace `version` field), so this version spec must
+# track the workspace pin. `path = "../upb-sys"` is used for local dev;
+# crates.io uses the `version` for resolution.
+upb-sys = { path = "../upb-sys", version = "=0.1.0" }
+# thiserror powers the public `Error` enum without hand-written `Display`
+# / `std::error::Error` impls. Tracks 2.x (which keeps the same surface
+# as 1.x but drops the old `provide`/syn-1 baggage). Zero runtime deps.
+thiserror = "2"
+
+[dev-dependencies]
+# Test-only deps go here (proptest, criterion later).

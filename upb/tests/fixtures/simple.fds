@@ -1,0 +1,16 @@
+
+›
+simple.protoupb_test.simple"¡
+Scalars
+i32 (Ri32
+i64 (Ri64
+u32 (Ru32
+u64 (Ru64
+f32 (Rf32
+f64 (Rf64
+b (Rb
+s (	Rs
+by	 (Rby"N
+Nested.
+inner (2.upb_test.simple.ScalarsRinner
+label (	Rlabelbproto3

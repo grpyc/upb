@@ -1,0 +1,20 @@
+# Conformance failure list.
+#
+# Each non-comment line is the name of a conformance test that we expect to
+# fail (or skip — `skipped` replies are also counted as failures by the
+# upstream runner unless they're listed here). The upstream
+# `conformance_test_runner` invokes us with this file via
+# `--failure_list tests/conformance/failure_list.txt`.
+#
+# Format (see protobuf/conformance/conformance_test_runner.cc):
+#   test_name           # optional inline message
+# Wildcards are supported (matched on substring), e.g.
+#   Required.*.JsonInput.*    # we don't support JSON yet
+#
+# Keep this list short — every entry here is technical debt. Reach for the
+# JSON/text/editions runtime support before sweeping entries under the rug.
+#
+# This file is currently empty; the runner returns `skipped` for unsupported
+# categories and the upstream harness will report them. When CI starts
+# enforcing the suite, the workflow agent populates this with the categoric
+# wildcards for JSON, text, JSPB, and editions.

@@ -1,0 +1,18 @@
+syntax = "proto3";
+package upb_test.repeated_and_map;
+
+// Repeated fields, maps, and oneofs. Exercises upb's RepeatedField,
+// MapField, and oneof discriminator machinery.
+
+message HasRepeated {
+  repeated int32 ints = 1;
+  repeated string strings = 2;
+  map<string, int32> by_name = 3;
+}
+
+message HasOneof {
+  oneof which {
+    string s = 1;
+    int32 i = 2;
+  }
+}
