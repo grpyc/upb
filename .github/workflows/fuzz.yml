@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check that fuzz/ exists
         id: check
@@ -96,7 +96,7 @@ jobs:
     timeout-minutes: 1440
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check that fuzz/ exists
         id: check
