@@ -32,7 +32,7 @@ jobs:
     if: hashFiles('tests/conformance/runner.rs') != ''
     steps:
       - name: Checkout upb-rs
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust (stable)
         uses: dtolnay/rust-toolchain@stable
@@ -55,7 +55,7 @@ jobs:
         run: cargo build --release --bin conformance-runner
 
       - name: Checkout protobuf conformance harness
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: protocolbuffers/protobuf
           ref: ${{ env.PROTOBUF_REF }}
