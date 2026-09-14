@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Rust nightly (cargo-fuzz requires nightly)
         if: steps.check.outputs.exists == 'true'
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: nightly
 
@@ -110,7 +110,7 @@ jobs:
 
       - name: Install Rust nightly
         if: steps.check.outputs.exists == 'true'
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: nightly
 
