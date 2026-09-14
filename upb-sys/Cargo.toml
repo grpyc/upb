@@ -55,7 +55,7 @@ lto-c = []
 [build-dependencies]
 cc = "1"
 # bindgen 0.71+ emits `unsafe extern "C"` blocks required by Rust 2024.
-bindgen = "0.72"
+bindgen = "0.73"
 
 [dependencies]
 # none — pure FFI surface
